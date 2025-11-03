@@ -1,0 +1,53 @@
+[
+    {
+        "_creationTime": 1761990287117.1536,
+        "_id": "j973vdtz75hd8nyba7ez5x73a57tj10r",
+        "interviewQuestions": [
+            {
+                "answer": "Node.js uses a non-blocking, event-driven architecture, which makes it suitable for handling multiple connections simultaneously, unlike traditional servers that rely on multi-threading, which can be less efficient for I/O-heavy operations.",
+                "question": "Can you explain the difference between Node.js and traditional web servers?"
+            },
+            {
+                "answer": "I manage asynchronous operations using callbacks, Promises, and async/await syntax. This helps to write cleaner code and handle errors effectively with try/catch blocks.",
+                "question": "How do you manage asynchronous operations in Node.js?"
+            },
+            {
+                "answer": "Middleware in Express.js is a function that has access to the request and response objects and can modify them, execute code, or end the request-response cycle. It’s used for logging, authentication, and more.",
+                "question": "What is middleware in Express.js?"
+            },
+            {
+                "answer": "Performance can be optimized by using clustering, implementing caching strategies, optimizing database queries, and monitoring resource usage to identify bottlenecks.",
+                "question": "How can you optimize the performance of a Node.js application?"
+            },
+            {
+                "answer": "I have designed and built RESTful APIs using Node.js and Express, ensuring proper status codes, using JSON for data interchange, and implementing CRUD operations while adhering to REST principles.",
+                "question": "What is your experience with RESTful APIs?"
+            },
+            {
+                "answer": "I handle errors by using try/catch blocks for synchronous code, handling Promise rejections, and using centralized error handling middleware in Express to catch and respond to errors appropriately.",
+                "question": "Describe how you would handle error management in a Node.js application."
+            },
+            {
+                "answer": "The package.json file acts as the metadata for the project, specifying the dependencies, scripts, project description, and versioning. It is essential for managing the project's packages using npm.",
+                "question": "What is the role of package.json in a Node.js project?"
+            },
+            {
+                "answer": "I would use libraries like Passport.js for authentication strategies, implement JWT for token-based authentication, and securely hash passwords using bcrypt before storing them in the database.",
+                "question": "How would you implement user authentication in a Node.js application?"
+            },
+            {
+                "answer": "Promises represent the eventual completion (or failure) of an asynchronous operation and its resulting value. They allow for cleaner handling of asynchronous code by chaining .then() and .catch() methods.",
+                "question": "Can you explain the concept of Promises in JavaScript?"
+            },
+            {
+                "answer": "I am familiar with both SQL databases like PostgreSQL and NoSQL databases like MongoDB. I connect them using relevant libraries such as Sequelize for SQL and Mongoose for MongoDB, establishing connections in my Node.js application.",
+                "question": "What databases are you familiar with, and how do you connect them to a Node.js application?"
+            }
+        ],
+        "jobDescription": "Node js ",
+        "jobTitle": "Full stack Devloper",
+        "resumeUrl": null,
+        "status": "draft",
+        "userId": "j5752vmkghtrh2g7qzavf4j0x17tcfc2"
+    }
+]

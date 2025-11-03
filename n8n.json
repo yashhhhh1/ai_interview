@@ -1,0 +1,151 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "generate-interview-questions",
+                "responseMode": "lastNode",
+                "responseData": "allEntries",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2.1,
+            "position": [
+                80,
+                48
+            ],
+            "id": "85419302-74bf-41ac-8051-e12ce219f800",
+            "name": "Webhook",
+            "webhookId": "686f9353-8069-47d5-ae36-d2c6c4ba9d34"
+        },
+        {
+            "parameters": {
+                "url": "={{ $json.body.resumeUrl }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.3,
+            "position": [
+                384,
+                48
+            ],
+            "id": "7f8134f9-c500-4445-8817-b6803c29a69c",
+            "name": "HTTP Request"
+        },
+        {
+            "parameters": {
+                "operation": "pdf",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1,
+            "position": [
+                624,
+                48
+            ],
+            "id": "0f9df871-38c0-4fc8-96b6-cce131b053f5",
+            "name": "Extract from File"
+        },
+        {
+            "parameters": {
+                "modelId": {
+                    "__rl": true,
+                    "value": "gpt-4.1-mini",
+                    "mode": "list",
+                    "cachedResultName": "GPT-4.1-MINI"
+                },
+                "responses": {
+                    "values": [
+                        {
+                            "role": "system",
+                            "content": "You are an expert technical interviewer. \nGenerate 10 customized interview questions and their ideal answers based on the user's resume data provided below. \nEach question should directly relate to the user\u2019s skills, experience, or projects mentioned in the resume. \nInclude a mix of technical, problem-solving, and behavioral questions.\n\nMake sure your output follows this strict JSON format (no extra text outside the JSON):\n{\n  \"interview_questions\": [\n    {\n      \"question\": \"Write the interview question here.\",\n      \"answer\": \"Write a concise and relevant model answer here.\"\n    },\n    {\n      \"question\": \"Write the interview question here.\",\n      \"answer\": \"Write a concise and relevant model answer here.\"\n    }\n  ]\n}\n"
+                        },
+                        {
+                            "content": "=Here is the user's resume data: {{ $json.text }}"
+                        }
+                    ]
+                },
+                "builtInTools": {},
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.openAi",
+            "typeVersion": 2,
+            "position": [
+                848,
+                48
+            ],
+            "id": "c5599de6-6a62-4faf-b663-5f5f59770935",
+            "name": "Message a model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "tAzKXleHs4lMP5Xt",
+                    "name": "OpenAi account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "functionCode": "// Parse the model node output into a JSON object for the webhook response\n// This function tries several common shapes (plain text containing JSON,\n// choices/message content, or nested fields). If parsing fails it returns\n// the raw text under a 'text' property so the webhook still responds.\n\nconst getTextFromItem = (item) => {\n  if (!item) return null;\n  // Common places the model text might live\n  if (item.text && typeof item.text === 'string') return item.text;\n  if (item.response && typeof item.response === 'string') return item.response;\n  if (item.content && typeof item.content === 'string') return item.content;\n  if (item.message && typeof item.message === 'string') return item.message;\n  // OpenAI/LLM typical structure\n  if (item.choices && Array.isArray(item.choices) && item.choices[0]) {\n    const ch = item.choices[0];\n    if (ch.message && ch.message.content) return ch.message.content;\n    if (ch.text) return ch.text;\n  }\n  // LangChain-like: result or output\n  if (item.output && typeof item.output === 'string') return item.output;\n  if (item.result && typeof item.result === 'string') return item.result;\n  return null;\n};\n\nconst item = items[0]?.json || {};\nconst text = getTextFromItem(item);\n\nif (!text) {\n  // No textual model output found — return what we have so the webhook still gets something useful\n  return [{ json: { error: 'No model text found', raw: item } }];\n}\n\n// Try direct JSON parse\ntry {\n  const parsed = JSON.parse(text);\n  return [{ json: parsed }];\n} catch (e) {\n  // Attempt to extract a JSON substring from the text (in case the model returned extra commentary)\n  const match = text.match(/\\{[\\s\\S]*\\}/);\n  if (match) {\n    try {\n      const parsed2 = JSON.parse(match[0]);\n      return [{ json: parsed2 }];\n    } catch (e2) {\n      // fallthrough\n    }\n  }\n  // Couldn't parse — return the raw text under 'text'\n  return [{ json: { text } }];\n}\n"
+            },
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                1120,
+                48
+            ],
+            "id": "d9f1a7b2-4f11-4c3d-9f7a-1a2b3c4d5e6f",
+            "name": "Parse Model Output"
+        }
+    ],
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "HTTP Request",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "HTTP Request": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract from File": {
+            "main": [
+                [
+                    {
+                        "node": "Message a model",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Message a model": {
+            "main": [
+                [
+                    {
+                        "node": "Parse Model Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "457e9ad3ed963f4e051a28cbb943ec49452f4cec2089bba842f625079414ca48"
+    }
+}
